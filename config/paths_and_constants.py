@@ -58,6 +58,10 @@ STRICT_POSITIVE_DB_KEYS = {
     "cost_of_sales",
     "administrative_expenses",
     "tangible_assets",
+    "total_creditors_within_one_year",
+    "total_creditors_after_one_year",
+    "trade_creditors",
+    "bank_borrowings",
 }
 
 # Statutory rounding anomaly tolerance (£1-£2 iXBRL vs PDF discrepancy)
@@ -65,3 +69,7 @@ FLOAT_TOLERANCE_GBP = 2.0
 MAX_PAGE_SCOPE = 50
 TARGET_LATENCY_SEC = 50.0
 VRAM_CEILING_GB = 12.0
+
+BASE_LLAMA3_DIR = ARCHIVE_ROOT / "models" / "base_llama3_8b_instruct"
+GGUF_BASE_PATH = BASE_LLAMA3_DIR / "Meta-Llama-3-8B-Instruct-Q4_K_M.gguf"
+GBNF_PATH = DELIVERABLE_ROOT / "config" / "frs102_21keys.gbnf"
