@@ -1,0 +1,34 @@
+# Secrets & environment
+.env
+*.key
+*.pem
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Large model weights & caches (keep directory placeholder only)
+03_training_qlora/checkpoints/*
+!03_training_qlora/checkpoints/.gitkeep
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.ckpt
+
+# Raw PDFs & heavy training corpora (>100MB GitHub limit)
+*.pdf
+train_*.jsonl
+*.zip
+*.tar.gz
+
+# Node.js demo dependencies
+06_node_demo/**/node_modules/
+
+# OS & editor noise
+.DS_Store
+.vscode/
