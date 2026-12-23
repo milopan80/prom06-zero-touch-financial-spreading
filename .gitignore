@@ -32,3 +32,8 @@ train_*.jsonl
 # OS & editor noise
 .DS_Store
 .vscode/
+
+# Runtime logs (keep folder placeholder only)
+logs/*.log
+logs/*.out
+nohup.out
