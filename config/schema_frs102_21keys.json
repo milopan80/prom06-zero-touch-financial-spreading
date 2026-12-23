@@ -1,0 +1,36 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FRS102PrimaryFinancialStatements",
+  "type": "array",
+  "minItems": 2,
+  "maxItems": 2,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["period_type"],
+    "properties": {
+      "period_type": { "type": "string", "enum": ["current_year", "prior_year"] },
+      "turnover_revenue": { "type": ["number", "null"] },
+      "cost_of_sales": { "type": ["number", "null"] },
+      "gross_profit": { "type": ["number", "null"] },
+      "administrative_expenses": { "type": ["number", "null"] },
+      "operating_profit": { "type": ["number", "null"] },
+      "tangible_assets": { "type": ["number", "null"] },
+      "trade_debtors": { "type": ["number", "null"] },
+      "debtors": { "type": ["number", "null"] },
+      "cash_at_bank_in_hand": { "type": ["number", "null"] },
+      "total_current_assets": { "type": ["number", "null"] },
+      "trade_creditors": { "type": ["number", "null"] },
+      "bank_borrowings": { "type": ["number", "null"] },
+      "creditors_due_within_one_year": { "type": ["number", "null"] },
+      "net_current_assets_liabilities": { "type": ["number", "null"] },
+      "total_assets_less_current_liabilities": { "type": ["number", "null"] },
+      "creditors_after_one_year": { "type": ["number", "null"] },
+      "provisions_for_liabilities": { "type": ["number", "null"] },
+      "net_assets_liabilities": { "type": ["number", "null"] },
+      "called_up_share_capital": { "type": ["number", "null"] },
+      "retained_earnings": { "type": ["number", "null"] },
+      "shareholders_funds": { "type": ["number", "null"] }
+    }
+  }
+}
