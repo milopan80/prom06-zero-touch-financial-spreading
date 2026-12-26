@@ -1,0 +1,7 @@
+arm,raw_f1_pct,regex_f1_pct,oracle_f1_pct,oracle_delta_pp,raw_scale_1000_err,regex_scale_1000_err,oracle_scale_1000_err
+gemini_flash,83.58,82.73,86.56,2.98,102,130,0
+gpt4o,81.07,80.3,84.21,3.14,107,132,1
+base_zeroshot,65.82,65.3,68.36,2.54,89,106,0
+qlora_v2,54.03,53.2,55.8,1.77,63,91,3
+qlora_v3,48.23,47.61,50.14,1.91,84,105,20
+qlora_v2_unconstrained,39.67,38.76,40.66,0.99,30,55,3

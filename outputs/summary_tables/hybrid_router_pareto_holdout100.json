@@ -1,0 +1,52 @@
+[
+  {
+    "policy": "Local Only (base_zeroshot)",
+    "local_resolved_pct": 100.0,
+    "cloud_escalated_pct": 0.0,
+    "precision_pct": 65.81,
+    "recall_pct": 65.83,
+    "f1_micro_pct": 65.82,
+    "mean_latency_s": 33.92,
+    "cost_per_1k_usd": 0.0
+  },
+  {
+    "policy": "Hybrid: Identity-Fail Gate",
+    "local_resolved_pct": 57.0,
+    "cloud_escalated_pct": 43.0,
+    "precision_pct": 75.7,
+    "recall_pct": 74.02,
+    "f1_micro_pct": 74.85,
+    "mean_latency_s": 34.67,
+    "cost_per_1k_usd": 1.63
+  },
+  {
+    "policy": "Hybrid: Multi-Chunk Only (chunks>1)",
+    "local_resolved_pct": 45.0,
+    "cloud_escalated_pct": 55.0,
+    "precision_pct": 79.23,
+    "recall_pct": 77.57,
+    "f1_micro_pct": 78.39,
+    "mean_latency_s": 9.31,
+    "cost_per_1k_usd": 2.36
+  },
+  {
+    "policy": "Hybrid: Identity-Fail OR Multi-Chunk",
+    "local_resolved_pct": 32.0,
+    "cloud_escalated_pct": 68.0,
+    "precision_pct": 81.22,
+    "recall_pct": 78.81,
+    "f1_micro_pct": 79.99,
+    "mean_latency_s": 9.52,
+    "cost_per_1k_usd": 2.66
+  },
+  {
+    "policy": "Cloud Only (gemini_flash)",
+    "local_resolved_pct": 0.0,
+    "cloud_escalated_pct": 100.0,
+    "precision_pct": 85.4,
+    "recall_pct": 81.83,
+    "f1_micro_pct": 83.58,
+    "mean_latency_s": 1.7,
+    "cost_per_1k_usd": 3.37
+  }
+]

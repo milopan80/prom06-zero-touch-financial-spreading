@@ -1,0 +1,6 @@
+policy,local_resolved_pct,cloud_escalated_pct,precision_pct,recall_pct,f1_micro_pct,mean_latency_s,cost_per_1k_usd
+Local Only (base_zeroshot),100.0,0.0,65.81,65.83,65.82,33.92,0.0
+Hybrid: Identity-Fail Gate,57.0,43.0,75.7,74.02,74.85,34.67,1.63
+Hybrid: Multi-Chunk Only (chunks>1),45.0,55.0,79.23,77.57,78.39,9.31,2.36
+Hybrid: Identity-Fail OR Multi-Chunk,32.0,68.0,81.22,78.81,79.99,9.52,2.66
+Cloud Only (gemini_flash),0.0,100.0,85.4,81.83,83.58,1.7,3.37

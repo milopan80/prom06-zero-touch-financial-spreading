@@ -1,0 +1,308 @@
+{
+  "n_documents_evaluated": 100,
+  "total_verifiable_targets": 3468,
+  "exact_matches": 2984,
+  "rounding_2gbp_matches": 46,
+  "scaled_1000_matches": 158,
+  "missed_targets": 280,
+  "finni_exact_yield_pct": 86.04,
+  "finni_tol2_yield_pct": 87.37,
+  "finni_incl_scaled_yield_pct": 91.93,
+  "likely_scaled_1000_docs": [
+    "00134995_2025",
+    "00968265_2022",
+    "13973534_2024",
+    "11948786_2025"
+  ],
+  "low_yield_gating_audit_docs": [
+    {
+      "doc_id": "12620138_2023",
+      "original_pages": "9",
+      "kept_pages": "1",
+      "page_reduction_pct": "88.89",
+      "total_targets": 0,
+      "exact_matches": 0,
+      "rounding_2gbp": 0,
+      "scaled_1000": 0,
+      "missed": 0,
+      "finni_exact_pct": 0.0,
+      "finni_tol2_pct": 0.0,
+      "finni_incl_scaled_pct": 0.0
+    },
+    {
+      "doc_id": "14341205_2024",
+      "original_pages": "5",
+      "kept_pages": "1",
+      "page_reduction_pct": "80.0",
+      "total_targets": 25,
+      "exact_matches": 0,
+      "rounding_2gbp": 0,
+      "scaled_1000": 1,
+      "missed": 24,
+      "finni_exact_pct": 0.0,
+      "finni_tol2_pct": 0.0,
+      "finni_incl_scaled_pct": 4.0
+    },
+    {
+      "doc_id": "13236228_2023",
+      "original_pages": "24",
+      "kept_pages": "13",
+      "page_reduction_pct": "45.83",
+      "total_targets": 36,
+      "exact_matches": 0,
+      "rounding_2gbp": 0,
+      "scaled_1000": 3,
+      "missed": 33,
+      "finni_exact_pct": 0.0,
+      "finni_tol2_pct": 0.0,
+      "finni_incl_scaled_pct": 8.33
+    },
+    {
+      "doc_id": "12353464_2024",
+      "original_pages": "19",
+      "kept_pages": "8",
+      "page_reduction_pct": "57.89",
+      "total_targets": 41,
+      "exact_matches": 13,
+      "rounding_2gbp": 0,
+      "scaled_1000": 0,
+      "missed": 28,
+      "finni_exact_pct": 31.71,
+      "finni_tol2_pct": 31.71,
+      "finni_incl_scaled_pct": 31.71
+    },
+    {
+      "doc_id": "11795970_2022",
+      "original_pages": "9",
+      "kept_pages": "2",
+      "page_reduction_pct": "77.78",
+      "total_targets": 8,
+      "exact_matches": 1,
+      "rounding_2gbp": 2,
+      "scaled_1000": 0,
+      "missed": 5,
+      "finni_exact_pct": 12.5,
+      "finni_tol2_pct": 37.5,
+      "finni_incl_scaled_pct": 37.5
+    },
+    {
+      "doc_id": "13300299_2024",
+      "original_pages": "9",
+      "kept_pages": "3",
+      "page_reduction_pct": "66.67",
+      "total_targets": 21,
+      "exact_matches": 4,
+      "rounding_2gbp": 12,
+      "scaled_1000": 0,
+      "missed": 5,
+      "finni_exact_pct": 19.05,
+      "finni_tol2_pct": 76.19,
+      "finni_incl_scaled_pct": 76.19
+    },
+    {
+      "doc_id": "11485166_2022",
+      "original_pages": "13",
+      "kept_pages": "5",
+      "page_reduction_pct": "61.54",
+      "total_targets": 33,
+      "exact_matches": 22,
+      "rounding_2gbp": 3,
+      "scaled_1000": 1,
+      "missed": 7,
+      "finni_exact_pct": 66.67,
+      "finni_tol2_pct": 75.76,
+      "finni_incl_scaled_pct": 78.79
+    },
+    {
+      "doc_id": "03594111_2023",
+      "original_pages": "19",
+      "kept_pages": "8",
+      "page_reduction_pct": "57.89",
+      "total_targets": 33,
+      "exact_matches": 26,
+      "rounding_2gbp": 0,
+      "scaled_1000": 0,
+      "missed": 7,
+      "finni_exact_pct": 78.79,
+      "finni_tol2_pct": 78.79,
+      "finni_incl_scaled_pct": 78.79
+    },
+    {
+      "doc_id": "00038487_2023",
+      "original_pages": "27",
+      "kept_pages": "10",
+      "page_reduction_pct": "62.96",
+      "total_targets": 38,
+      "exact_matches": 27,
+      "rounding_2gbp": 0,
+      "scaled_1000": 4,
+      "missed": 7,
+      "finni_exact_pct": 71.05,
+      "finni_tol2_pct": 71.05,
+      "finni_incl_scaled_pct": 81.58
+    },
+    {
+      "doc_id": "01407283_2022",
+      "original_pages": "28",
+      "kept_pages": "13",
+      "page_reduction_pct": "53.57",
+      "total_targets": 40,
+      "exact_matches": 33,
+      "rounding_2gbp": 0,
+      "scaled_1000": 0,
+      "missed": 7,
+      "finni_exact_pct": 82.5,
+      "finni_tol2_pct": 82.5,
+      "finni_incl_scaled_pct": 82.5
+    }
+  ],
+  "per_key_yield": {
+    "turnover_revenue": {
+      "total": 196,
+      "exact": 177,
+      "round2": 0,
+      "scaled": 9,
+      "missed": 10
+    },
+    "cost_of_sales": {
+      "total": 173,
+      "exact": 147,
+      "round2": 0,
+      "scaled": 7,
+      "missed": 19
+    },
+    "gross_profit": {
+      "total": 190,
+      "exact": 165,
+      "round2": 1,
+      "scaled": 7,
+      "missed": 17
+    },
+    "administrative_expenses": {
+      "total": 185,
+      "exact": 152,
+      "round2": 0,
+      "scaled": 10,
+      "missed": 23
+    },
+    "operating_profit": {
+      "total": 193,
+      "exact": 172,
+      "round2": 1,
+      "scaled": 9,
+      "missed": 11
+    },
+    "tangible_assets": {
+      "total": 161,
+      "exact": 148,
+      "round2": 0,
+      "scaled": 8,
+      "missed": 5
+    },
+    "trade_debtors": {
+      "total": 143,
+      "exact": 126,
+      "round2": 1,
+      "scaled": 7,
+      "missed": 9
+    },
+    "debtors": {
+      "total": 162,
+      "exact": 147,
+      "round2": 1,
+      "scaled": 7,
+      "missed": 7
+    },
+    "cash_at_bank_in_hand": {
+      "total": 190,
+      "exact": 169,
+      "round2": 3,
+      "scaled": 9,
+      "missed": 9
+    },
+    "total_current_assets": {
+      "total": 195,
+      "exact": 171,
+      "round2": 5,
+      "scaled": 8,
+      "missed": 11
+    },
+    "trade_creditors": {
+      "total": 147,
+      "exact": 130,
+      "round2": 2,
+      "scaled": 7,
+      "missed": 8
+    },
+    "bank_borrowings": {
+      "total": 72,
+      "exact": 16,
+      "round2": 0,
+      "scaled": 2,
+      "missed": 54
+    },
+    "creditors_due_within_one_year": {
+      "total": 170,
+      "exact": 150,
+      "round2": 3,
+      "scaled": 9,
+      "missed": 8
+    },
+    "net_current_assets_liabilities": {
+      "total": 188,
+      "exact": 154,
+      "round2": 5,
+      "scaled": 12,
+      "missed": 17
+    },
+    "total_assets_less_current_liabilities": {
+      "total": 181,
+      "exact": 162,
+      "round2": 4,
+      "scaled": 6,
+      "missed": 9
+    },
+    "creditors_after_one_year": {
+      "total": 124,
+      "exact": 86,
+      "round2": 0,
+      "scaled": 5,
+      "missed": 33
+    },
+    "provisions_for_liabilities": {
+      "total": 69,
+      "exact": 64,
+      "round2": 0,
+      "scaled": 4,
+      "missed": 1
+    },
+    "net_assets_liabilities": {
+      "total": 193,
+      "exact": 171,
+      "round2": 5,
+      "scaled": 9,
+      "missed": 8
+    },
+    "called_up_share_capital": {
+      "total": 156,
+      "exact": 142,
+      "round2": 8,
+      "scaled": 4,
+      "missed": 2
+    },
+    "retained_earnings": {
+      "total": 189,
+      "exact": 164,
+      "round2": 4,
+      "scaled": 10,
+      "missed": 11
+    },
+    "shareholders_funds": {
+      "total": 191,
+      "exact": 171,
+      "round2": 3,
+      "scaled": 9,
+      "missed": 8
+    }
+  }
+}
