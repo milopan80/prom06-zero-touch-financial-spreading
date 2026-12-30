@@ -84,7 +84,7 @@ class FRS102ExtractionResponse(BaseModel):
 
 
 def extract_tables_only(markdown_text: str) -> str:
-    """Identical post-OCR Markdown table filter used for local SLM arms (fair parity)."""
+    """Keep table lines and headings, matching the local SLM preprocessing."""
     lines = markdown_text.splitlines()
     kept = [line for line in lines if "|" in line or line.startswith("#")]
     return "\n".join(kept)
@@ -137,12 +137,12 @@ def call_gemini(client: genai.Client, model_id: str, user_content: str):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="PROM06 Cloud LLM Baselines (GPT-4o & Gemini 2.5 Flash)")
+    parser = argparse.ArgumentParser(description="PROM06 Cloud LLM Baselines (GPT-4o & Gemini 3.5 Flash-Lite)")
     parser.add_argument("--arm", required=True, choices=list(CLOUD_ARMS.keys()))
     parser.add_argument("--md-dir", required=True, help="Directory containing Stage 1 Markdown (.md) files")
     parser.add_argument("--tag", default="holdout100", help="Cohort tag (e.g. holdout100)")
     parser.add_argument("--limit", type=int, default=0, help="Optional cap for smoke testing")
-    parser.add_argument("--sleep", type=float, default=0.3, help="Polite delay between requests (sec)")
+    parser.add_argument("--sleep", type=float, default=0.3, help="Delay between requests (seconds)")
     args = parser.parse_args()
 
     cfg = CLOUD_ARMS[args.arm]

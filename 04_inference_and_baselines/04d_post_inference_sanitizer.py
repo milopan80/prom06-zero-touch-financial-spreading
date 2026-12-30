@@ -3,14 +3,14 @@ import json
 import glob
 from pathlib import Path
 
-# ================= ⚙️ CONFIGURATION =================
+# ================= CONFIGURATION =================
 BASE_DIR = "/mnt/nvme/ch_archive/ch-register/Pipeline_targets"
 INPUT_JSON_DIR  = os.path.join(BASE_DIR, "JSON_Data/00_pending_db")
 OUTPUT_JSON_DIR = os.path.join(BASE_DIR, "JSON_Data/01_sanitized_ready")
 
 os.makedirs(OUTPUT_JSON_DIR, exist_ok=True)
 
-# The exact columns from your ocean_financials_v2 table
+# Columns from ocean_financials_v2 table
 VALID_COLUMNS = {
     "average_number_employees", "director_loans_advances", "depreciation_amortisation_charge", 
     "capex_additions", "turnover_revenue", "cost_of_sales", "gross_profit", "administrative_expenses", 
@@ -58,7 +58,7 @@ def sanitize_record(record: dict) -> dict:
         if mapped_key not in VALID_COLUMNS:
             continue
 
-        # 1. 🟢 Handle period_type specially (it must stay a string)
+        # 1. Handle period_type specially (it must stay a string)
         if mapped_key == "period_type":
             if isinstance(value, list) and len(value) > 0:
                 clean_record[mapped_key] = str(value[0])
@@ -66,7 +66,7 @@ def sanitize_record(record: dict) -> dict:
                 clean_record[mapped_key] = str(value)
             continue
 
-        # 2. 🟢 UNPACK LEGACY LISTS (e.g., [123.0] -> 123.0)
+        # 2. UNPACK LEGACY LISTS (e.g., [123.0] -> 123.0)
         if isinstance(value, list):
             if len(value) > 0:
                 value = value[0]
@@ -189,7 +189,7 @@ def run_sanitizer():
             
         processed += 1
         
-    print(f"✅ Sanitization complete. {processed} files ready for DB in: {OUTPUT_JSON_DIR}")
+    print(f" Sanitization complete. {processed} files ready for DB in: {OUTPUT_JSON_DIR}")
 
 if __name__ == "__main__":
     run_sanitizer()

@@ -10,9 +10,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from transformers import AutoImageProcessor, TableTransformerForObjectDetection
 
-# ==========================================
-# ⚙️ LOGGING SETUP
-# ==========================================
+# Logging setup
 logging.basicConfig(
     level=logging.INFO,
     format='[%(asctime)s] %(message)s',
@@ -20,42 +18,36 @@ logging.basicConfig(
 )
 logging.getLogger("transformers").setLevel(logging.WARNING)
 
-# ==========================================
-# ⚙️ HARDWARE OPTIMIZATION & FOLDERS
-# ==========================================
+# Hardware and directory configuration
 if torch.cuda.is_available():
     torch.backends.cudnn.benchmark = True
-    logging.info(f"🚀 CUDA Active: {torch.cuda.get_device_name(0)} | Verification Mode Engaged")
+    logging.info(f"CUDA active: {torch.cuda.get_device_name(0)} | Verification mode")
 
 MAX_CONCURRENT_WORKERS = 8
 
-# 🚨 FOLDER ALIGNMENT
+# Input and output directories
 BASE_DIR = "/mnt/nvme/ch_archive/ch-register/Pipeline_targets/PDF_Vault"
 INPUT_PDF_DIR = os.path.join(BASE_DIR, "canary_test")
 OUTPUT_DROPPED_DIR = os.path.join(BASE_DIR, "dropped_pages_verification")
 
 os.makedirs(OUTPUT_DROPPED_DIR, exist_ok=True)
 
-# ==========================================
-# 🦅 THE GPU SCOUT: Table Detection Model
-# ==========================================
-logging.info("🦅 Booting up the GPU Scout (Table Transformer) for Reverse Verification...")
+# Table detection model
+logging.info("Loading Table Transformer model for reverse verification...")
 scout_processor = AutoImageProcessor.from_pretrained("microsoft/table-transformer-detection")
 scout_model = TableTransformerForObjectDetection.from_pretrained("microsoft/table-transformer-detection").to("cuda")
 scout_model.eval()
 scout_lock = threading.Lock()
 
-# ==========================================
-# 🗑️ REVERSE SLICING LOGIC (Keep only the trash)
-# ==========================================
+# Reverse slicing logic (export dropped pages)
 def extract_dropped_pages(pdf_path, worker_id):
     """
-    Scans the PDF and SAVES the pages that the Scout believes DO NOT have tables.
+    Scan a PDF and export pages where no tables are detected.
     """
     filename_stem = Path(pdf_path).stem
     dropped_pdf_path = os.path.join(OUTPUT_DROPPED_DIR, f"{filename_stem}_dropped.pdf")
 
-    # 🛡️ THE POISON PILL DETECTOR: Check if file is empty before opening
+    # Skip empty files
     if os.path.getsize(pdf_path) == 0:
         return "FAILED", f"{filename_stem} (0-byte empty file)"
 
@@ -85,7 +77,7 @@ def extract_dropped_pages(pdf_path, worker_id):
             target_sizes = torch.tensor([img.size[::-1]])
             results = scout_processor.post_process_object_detection(outputs, threshold=0.25, target_sizes=target_sizes)[0]
             
-            # REVERSE LOGIC: If confidence is basically zero, flag it to KEEP for the human review
+            # Keep pages with zero table detections for manual review
             if len(results["scores"]) == 0:
                 pages_without_tables.append(page_num)
 
@@ -93,7 +85,7 @@ def extract_dropped_pages(pdf_path, worker_id):
             doc.close()
             return "SKIPPED - 100% TABLES (Nothing Dropped)", f"{filename_stem}"
             
-        # SLICE THE PDF: Keep only the "trash" pages
+        # Save only the dropped pages
         doc.select(pages_without_tables)
         doc.save(dropped_pdf_path)
         doc.close()
@@ -104,18 +96,16 @@ def extract_dropped_pages(pdf_path, worker_id):
         error_msg = traceback.format_exc()
         return "FAILED", f"{filename_stem}\n{error_msg}"
 
-# ==========================================
-# 🚀 BATCH EXECUTION
-# ==========================================
+# Batch execution
 def run_verification_batch():
     all_pdf_files = [f for f in glob.glob(os.path.join(INPUT_PDF_DIR, "*.pdf")) if os.path.isfile(f)]
     total_files = len(all_pdf_files)
 
     if total_files == 0:
-        logging.info(f"📂 Found 0 PDFs in {INPUT_PDF_DIR}. Aborting.")
+        logging.info(f"Found 0 PDFs in {INPUT_PDF_DIR}. Aborting.")
         return
 
-    logging.info(f"Locked in {total_files} PDFs for REVERSE VERIFICATION...")
+    logging.info(f"Queued {total_files} PDFs for reverse verification.")
     logging.info("============================================================")
 
     success_count = 0
@@ -130,16 +120,16 @@ def run_verification_batch():
 
             if status == "SUCCESS":
                 success_count += 1
-                logging.info(f"[{completed_tasks}/{total_files}] 🗑️ EXPORTED TRASH: {message}")
+                logging.info(f"[{completed_tasks}/{total_files}] Exported dropped pages: {message}")
             elif status == "SKIPPED - 100% TABLES (Nothing Dropped)":
                 skip_all_tables += 1
-                logging.info(f"[{completed_tasks}/{total_files}] ⏩ SKIPPED (Entire PDF was kept in Phase 1): {message}")
+                logging.info(f"[{completed_tasks}/{total_files}] Skipped (all pages retained): {message}")
             else:
                 failure_count += 1
-                logging.error(f"[{completed_tasks}/{total_files}] ❌ FAILED/SKIPPED: {message}")
+                logging.error(f"[{completed_tasks}/{total_files}] Failed: {message}")
 
     logging.info("============================================================")
-    logging.info("🚀 REVERSE VERIFICATION COMPLETE")
+    logging.info("Reverse verification complete")
     logging.info(f"Successfully Exported Dropped Pages: {success_count}")
     logging.info(f"Skipped (No Pages Dropped in Phase 1): {skip_all_tables}")
     logging.info(f"Failed/Other: {failure_count}")

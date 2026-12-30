@@ -10,17 +10,17 @@ from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.datamodel.pipeline_options import PdfPipelineOptions, EasyOcrOptions
 from docling.datamodel.base_models import InputFormat
 
-# 1. Environment and Path Configurations
+# Environment and path configuration
 PROJECT_ROOT = "/mnt/nvme/ch_archive/Research_Project/experimental_set"
 os.environ["DOCLING_SERVE_ARTIFACTS_PATH"] = os.path.join(PROJECT_ROOT, "docling_models")
 os.environ["HF_DATASETS_OFFLINE"] = "1" 
 
-# Target Folders for Iteration 4
+# Input and output directories
 INPUT_PDF_DIR = os.path.join(PROJECT_ROOT, "pdf_corpus", "holdout_4")
 OUTPUT_MD_DIR = os.path.join(PROJECT_ROOT, "ocr_corpus", "holdout_4")
 OUTPUT_JSON_DIR = os.path.join(PROJECT_ROOT, "json_outputs", "holdout_4_raw")
 
-# Ensure output directories exist (just in case)
+# Create output directories if missing
 os.makedirs(OUTPUT_MD_DIR, exist_ok=True)
 os.makedirs(OUTPUT_JSON_DIR, exist_ok=True)
 
@@ -50,9 +50,8 @@ def process_batch():
     # Gather all PDFs
     all_pdf_files = glob.glob(os.path.join(INPUT_PDF_DIR, "*.pdf"))
     
-    # =========================================================
-    # THE GLOBAL BATCH LIMIT: Group by Company to protect Temporal Alignment
-    # =========================================================
+    # Group filings by company to keep comparative periods together
+
     TARGET_FILE_COUNT = 200
     company_groups = defaultdict(list)
     
@@ -87,11 +86,11 @@ def process_batch():
     for idx, pdf_path in enumerate(pdf_files, 1):
         filename_stem = Path(pdf_path).stem
         
-        # Define exact output paths
+        # Output file paths
         md_path = os.path.join(OUTPUT_MD_DIR, f"{filename_stem}.md")
         json_path = os.path.join(OUTPUT_JSON_DIR, f"{filename_stem}.json")
         
-        # Resume logic: Skip if we already successfully extracted this file
+        # Skip files already processed
         if os.path.exists(md_path) and os.path.exists(json_path):
             print(f"[{idx}/{total_files}] SKIP: {filename_stem} already processed.")
             skip_count += 1
@@ -100,28 +99,26 @@ def process_batch():
         print(f"[{idx}/{total_files}] PROCESSING: {filename_stem} ...")
         
         try:
-            # 1. Execute Vision and OCR Pipeline
+            # Run Docling conversion
             result = converter.convert(pdf_path)
             
-            # 2. Extract the Semantic Markdown
+            # Export Markdown
             markdown_content = result.document.export_to_markdown()
 
-            # ==========================================
-            # ITERATION 4: OCR SANITIZATION LAYER
-            # ==========================================
-            # A. Fix Decimal Hallucinations: If it sees a period between numbers, strip it
-            # e.g., 1272.62 -> 127262
+            # Post-OCR regex clean-up (Iteration 4 test)
+            
+            # Strip periods misread between digits (e.g. 1272.62 -> 127262)
             markdown_content = re.sub(r'(\d)\.(\d)', r'\1\2', markdown_content)
 
-            # B. Fix Scanner Dust: Sometimes '|' boundaries get misread as '1' or 'l'
+            # Clear isolated '1' artefacts inside empty table cells
             markdown_content = re.sub(r'\|\s*1\s*\|', '| |', markdown_content)
             # ==========================================
 
-            # Save the Cleaned Markdown
+            # Save Markdown output
             with open(md_path, "w", encoding="utf-8") as f:
                 f.write(markdown_content)
                 
-            # 3. Save the Geometric JSON Matrix (For Diagnostic Scoring)
+            # Save document structure JSON for diagnostics
             json_content = result.document.export_to_dict()
             with open(json_path, "w", encoding="utf-8") as f:
                 json.dump(json_content, f, indent=4)
@@ -134,7 +131,7 @@ def process_batch():
             print(traceback.format_exc())
             print("-" * 60)
 
-    # Final Report
+    # Batch summary
     print("=" * 60)
     print("GLOBAL BATCH PROCESSING COMPLETE")
     print(f"Total PDFs Attempted: {total_files}")

@@ -6,7 +6,7 @@ from pytesseract import Output
 import io
 import time
 
-# Strict NVMe Paths
+# Local NVMe paths
 BASE_DIR = "/mnt/nvme/ch_archive/Research_Project/experimental_set"
 SCANNED_DIR = os.path.join(BASE_DIR, "scanned")
 EVAL_DIR = os.path.join(BASE_DIR, "eval_psm11")
@@ -37,10 +37,10 @@ def evaluate_psm11():
             pix = page.get_pixmap(matrix=fitz.Matrix(200/72, 200/72))
             img = Image.open(io.BytesIO(pix.tobytes("png")))
             
-            # Execute with the new sparse segmentation mode
+            # Run Tesseract in sparse text mode (PSM 11)
             ocr_data = pytesseract.image_to_data(img, config='--oem 3 --psm 11', output_type=Output.DICT)
             
-            # Simplified reconstruction bypassing the old Y_TOLERANCE logic for raw extraction
+            # Join tokens above 30% confidence without spatial line grouping
             page_text = " ".join([text for text, conf in zip(ocr_data['text'], ocr_data['conf']) if text.strip() and int(conf) > 30])
             
             img.close()

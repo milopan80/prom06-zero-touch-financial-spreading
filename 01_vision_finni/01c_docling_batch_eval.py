@@ -10,12 +10,12 @@ from docling.document_converter import DocumentConverter, PdfFormatOption
 from docling.datamodel.pipeline_options import PdfPipelineOptions, EasyOcrOptions
 from docling.datamodel.base_models import InputFormat
 
-# 1. Environment and Path Configurations
+# Environment and path configuration
 PROJECT_ROOT = "/mnt/nvme/ch_archive/Research_Project/experimental_set"
 os.environ["DOCLING_SERVE_ARTIFACTS_PATH"] = os.path.join(PROJECT_ROOT, "docling_models")
 os.environ["HF_DATASETS_OFFLINE"] = "1" 
 
-# Target Folders for Iteration 6
+# Input and output directories (Iteration 6)
 INPUT_PDF_DIR = os.path.join(PROJECT_ROOT, "pdf_corpus", "holdout_6")
 OUTPUT_MD_DIR = os.path.join(PROJECT_ROOT, "ocr_corpus", "holdout_6")
 OUTPUT_JSON_DIR = os.path.join(PROJECT_ROOT, "json_outputs", "holdout_6_raw")
@@ -34,14 +34,10 @@ def initialize_converter():
     pipeline_options = PdfPipelineOptions()
     pipeline_options.do_table_structure = True  
     pipeline_options.do_ocr = True              
-    pipeline_options.ocr_options = EasyOcrOptions() # Keeping the CRNN that preserves spatial layout
+    pipeline_options.ocr_options = EasyOcrOptions() # Use EasyOCR for scanned text transcription
     
-    # ========================================================================
-    # ITERATION 6 UPGRADE: HIGH-FIDELITY OPTICAL UPSCALING
-    # This forces Docling to render the internal image matrix at 2x resolution. 
-    # This prevents EasyOCR from dropping faint digits and confusing commas with 
-    # decimals due to low pixel density in scanned filings.
-    # ========================================================================
+
+    # Render page rasters at 2x resolution to avoid dropped digits and comma/decimal confusion on low-DPI scans
     pipeline_options.images_scale = 2.0  
     
     converter = DocumentConverter(
@@ -58,10 +54,8 @@ def process_batch():
     # Gather all PDFs
     all_pdf_files = glob.glob(os.path.join(INPUT_PDF_DIR, "*.pdf"))
     
-    # =========================================================
-    # THE GLOBAL BATCH LIMIT: Group by Company to protect Temporal Alignment
-    # =========================================================
-    TARGET_FILE_COUNT = 100 # Increased slightly to ensure we capture all 203 files
+    # Group filings by company to keep comparative periods together
+    TARGET_FILE_COUNT = 100 
     company_groups = defaultdict(list)
     
     # Group files by company number using regex
@@ -95,11 +89,11 @@ def process_batch():
     for idx, pdf_path in enumerate(pdf_files, 1):
         filename_stem = Path(pdf_path).stem
         
-        # Define exact output paths
+        # Output file paths
         md_path = os.path.join(OUTPUT_MD_DIR, f"{filename_stem}.md")
         json_path = os.path.join(OUTPUT_JSON_DIR, f"{filename_stem}.json")
         
-        # Resume logic: Skip if we already successfully extracted this file
+        # Skip files already processed
         if os.path.exists(md_path) and os.path.exists(json_path):
             print(f"[{idx}/{total_files}] SKIP: {filename_stem} already processed.")
             skip_count += 1
@@ -108,17 +102,17 @@ def process_batch():
         print(f"[{idx}/{total_files}] PROCESSING: {filename_stem} ...")
         
         try:
-            # 1. Execute Vision and OCR Pipeline
+            # Run Docling conversion
             result = converter.convert(pdf_path)
             
-            # 2. Extract the Semantic Markdown
+            # Export Markdown
             markdown_content = result.document.export_to_markdown()
 
-            # Save the Cleaned Markdown (Raw structure preserved)
+            # Save raw Markdown output
             with open(md_path, "w", encoding="utf-8") as f:
                 f.write(markdown_content)
                 
-            # 3. Save the Geometric JSON Matrix (For Diagnostic Scoring)
+            # Save document structure JSON for diagnostics
             json_content = result.document.export_to_dict()
             with open(json_path, "w", encoding="utf-8") as f:
                 json.dump(json_content, f, indent=4)
@@ -131,7 +125,7 @@ def process_batch():
             print(traceback.format_exc())
             print("-" * 60)
 
-    # Final Report
+    # Batch summary
     print("=" * 60)
     print("GLOBAL BATCH PROCESSING COMPLETE")
     print(f"Total PDFs Attempted: {total_files}")

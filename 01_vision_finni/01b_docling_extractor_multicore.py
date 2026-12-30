@@ -10,25 +10,22 @@ import fitz  # PyMuPDF
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-# ==========================================
-# ⚙️ LOGGING SETUP
-# ==========================================
+# Logging setup
+
 logging.basicConfig(level=logging.INFO, format='[%(asctime)s] %(message)s', datefmt='%Y-%m-%d %H:%M:%S')
 logging.getLogger("docling").setLevel(logging.WARNING)
 logging.getLogger("urllib3").setLevel(logging.WARNING)
 
-# ==========================================
-# ⚙️ HARDWARE OPTIMIZATION
-# ==========================================
+# Hardware configuration
 os.environ["HF_DATASETS_OFFLINE"] = "1" 
 os.environ["OMP_NUM_THREADS"] = "1"
 os.environ["MKL_NUM_THREADS"] = "1"
 
 if torch.cuda.is_available():
     torch.backends.cudnn.benchmark = True
-    logging.info(f"🚀 CUDA Active: {torch.cuda.get_device_name(0)} | MULTI-CORE ENGAGED")
+    logging.info(f"CUDA Active: {torch.cuda.get_device_name(0)} | Multi-worker mode enabled")
 
-# Push to 3 workers for the RTX 3060
+# 3 concurrent workers for the 12 GB RTX 3060
 MAX_CONCURRENT_WORKERS = 3 
 
 BASE_DIR = "/mnt/nvme/ch_archive/ch-register/Pipeline_targets"
@@ -78,7 +75,7 @@ def process_single_pdf(pdf_path, worker_id):
         page_count = len(temp_doc)
         temp_doc.close()
         
-        logging.info(f"⚙️ Thread {threading.get_ident()} processing {page_count}-page PDF: {filename_stem}")
+        logging.info(f"Thread {threading.get_ident()} processing {page_count}-page PDF: {filename_stem}")
 
         result = thread_local.converter.convert(pdf_path)
         markdown_content = result.document.export_to_markdown()
@@ -111,11 +108,11 @@ def run_multicore_batch():
     if total_files == 0:
         return
 
-    # 🚀 SMALLEST TO LARGEST: Process thousands of standard files before hitting the heavy outliers
+    # Sort smallest to largest so standard filings finish before heavy outliers
     all_pdf_files.sort(key=lambda x: os.path.getsize(x), reverse=False)
 
-    logging.info(f"Locked in {total_files} Sliced PDFs for MULTICORE processing...")
-    logging.info(f"Igniting {MAX_CONCURRENT_WORKERS} simultaneous GPU streams...")
+    logging.info(f"Queued {total_files} sliced PDFs for multi-worker processing.")
+    logging.info(f"Starting {MAX_CONCURRENT_WORKERS} concurrent GPU workers...")
 
     with ThreadPoolExecutor(max_workers=MAX_CONCURRENT_WORKERS) as executor:
         future_to_pdf = {executor.submit(process_single_pdf, pdf, i): pdf for i, pdf in enumerate(all_pdf_files)}
@@ -123,11 +120,11 @@ def run_multicore_batch():
         for completed_tasks, future in enumerate(as_completed(future_to_pdf), 1):
             status, message = future.result()
             if status == "SUCCESS":
-                logging.info(f"[{completed_tasks}/{total_files}] ✅ EXTRACTED: {message}")
+                logging.info(f"[{completed_tasks}/{total_files}] Extracted: {message}")
             elif status == "SKIPPED":
-                logging.info(f"[{completed_tasks}/{total_files}] ⏩ SKIPPED: {message}")
+                logging.info(f"[{completed_tasks}/{total_files}] Skipped: {message}")
             else:
-                logging.error(f"[{completed_tasks}/{total_files}] ❌ FAILED: {message} (Quarantined)")
+                logging.error(f"[{completed_tasks}/{total_files}]Failed: {message} (Quarantined)")
 
 if __name__ == "__main__":
     run_multicore_batch()

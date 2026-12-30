@@ -6,7 +6,7 @@ import re
 import glob
 from dotenv import load_dotenv
 
-# ================= ⚙️ CONFIGURATION =================
+# Configuration
 load_dotenv("/home/milopan/datadeck/.env")
 
 DB_CONFIG = {
@@ -17,7 +17,7 @@ DB_CONFIG = {
     "port": os.getenv("DB_PORT", "5432")
 }
 
-# 🚨 Pointing to the new Markdown directory and the V2 output
+# Input Markdown directory and output JSONL path
 MD_CORPUS_DIR = "/mnt/nvme/ch_archive/Research_Project/experimental_set/ocr_corpus/holdout_2"
 OUTPUT_JSONL = "/mnt/nvme/ch_archive/Research_Project/experimental_set/train_v2.jsonl"
 
@@ -101,24 +101,24 @@ def get_temporal_ground_truth(company_number, reporting_year):
         conn.close()
 
 def extract_tables_only(markdown_text):
-    """Token Economy Hack: Strips non-tabular boilerplate text to save VRAM."""
+    """Strip non-tabular text to reduce token count and VRAM usage."""
     lines = markdown_text.split('\n')
     table_lines = [line for line in lines if '|' in line or line.startswith('#')]
     return '\n'.join(table_lines)
 
 def strict_intersection_exists(value, target_key, text_chunk, lexicon_map):
-    """The hardened intersection rule preventing false positive training data."""
+    """Verify that both a valid label and the numeric value appear in the text."""
     if value is None or value == 0: # We ignore zeros as they are rarely printed
         return False
         
     text_lower = text_chunk.lower()
     
-    # 1. Semantic Check (Does the table actually contain the word "Assets" or "Creditors"?)
+    # 1. Semantic check: verify a valid accounting label is present
     valid_labels = lexicon_map.get(target_key, [])
     if not any(label in text_lower for label in valid_labels):
         return False
 
-    # 2. Strict Numeric Check (Re-using our hardened regex from the Yield Audit)
+    # 2. Numeric check: match raw, comma-formatted, or bracketed values
     abs_val = abs(value)
     str_raw = str(int(abs_val))       
     str_comma = f"{int(abs_val):,}"   
@@ -140,7 +140,7 @@ def strict_intersection_exists(value, target_key, text_chunk, lexicon_map):
     return bool(re.search(combined_pattern, sanitized_decimals))
 
 def generate_llama3_prompt(compressed_md, target_json_array):
-    """Wraps the data in Meta Llama 3's strict instructional template."""
+    """Format the Markdown and target JSON into the Llama 3 chat template."""
     system_prompt = """You are an expert UK statutory accountant and data extraction engine. 
 Your task is to parse optical Markdown tables from FRS 102 financial filings and strictly map them to a predefined JSON schema.
 
@@ -172,7 +172,7 @@ def process_document(filepath, lexicon_map):
     with open(filepath, 'r', encoding='utf-8') as f:
         raw_md = f.read()
 
-    # Apply the Token Economy Hack
+    # Keep only table lines and headings
     compressed_md = extract_tables_only(raw_md)
     if len(compressed_md.strip()) < 50:
         return None # Skip documents with no tables
@@ -186,7 +186,7 @@ def process_document(filepath, lexicon_map):
         
         for db_key in TAXONOMY_MAP.values():
             db_value = record.get(db_key)
-            # The intersection rule: If the text doesn't contain the number AND semantic word, set to null
+            # Set to null if the value and label do not both appear in the text
             if strict_intersection_exists(db_value, db_key, compressed_md, lexicon_map):
                 chunk_target[db_key] = db_value 
             else:
@@ -194,7 +194,7 @@ def process_document(filepath, lexicon_map):
                 
         target_array.append(chunk_target)
 
-    # Only generate a prompt if we actually intersected some data
+    # Skip documents with no matched ground-truth values
     has_data = any(val is not None for record in target_array for k, val in record.items() if k not in ["period_type", "period_end_date"])
     
     if has_data:
@@ -223,7 +223,7 @@ def main():
         for line in all_jsonl_lines:
             f.write(json.dumps(line) + '\n')
             
-    print(f"✅ Successfully generated {len(all_jsonl_lines)} mathematically verified training prompts.")
+    print(f"Generated {len(all_jsonl_lines)} verified training prompts.")
     print(f"Saved to: {OUTPUT_JSONL}")
 
 if __name__ == "__main__":

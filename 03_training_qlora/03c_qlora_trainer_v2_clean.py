@@ -5,18 +5,18 @@ from datasets import load_dataset
 from trl import SFTTrainer
 from transformers import TrainingArguments
 
-# ================= ⚙️ CONFIGURATION =================
+# Configuration
 DATASET_PATH = "/mnt/nvme/ch_archive/Research_Project/experimental_set/train_v2.jsonl"
 OUTPUT_DIR = "/mnt/nvme/ch_archive/Research_Project/experimental_set/datadeck_ixbrl_adapter_v2"
 
-# 12GB VRAM Protection Metrics
+# 12 GB VRAM settings
 MAX_SEQ_LENGTH = 8192 # Expanded context window to fit the densest Markdown tables
 LOAD_IN_4BIT = True 
 
-print("🚀 Igniting Unsloth QLoRA Environment...")
+print("Initialising Unsloth QLoRA environment...")
 
-# 1. Load Base Model & Tokeniser
-print("📥 Loading Meta Llama 3 8B (4-bit quantised)...")
+# 1. Load base model and tokeniser
+print("Loading Meta Llama 3 8B (4-bit quantised)...")
 model, tokenizer = FastLanguageModel.from_pretrained(
     model_name = "unsloth/llama-3-8b-Instruct-bnb-4bit",
     max_seq_length = MAX_SEQ_LENGTH,
@@ -24,29 +24,28 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     load_in_4bit = LOAD_IN_4BIT,
 )
 
-# 2. Inject Trainable LoRA Matrices
-print("🧬 Injecting trainable rank decomposition matrices...")
+# 2. Attach LoRA adapters
+print("Attaching LoRA adapter matrices...")
 model = FastLanguageModel.get_peft_model(
     model,
-    r = 16, # Rank: Information capacity of the adapter
+    r = 16, # LoRA rank
     target_modules = ["q_proj", "k_proj", "v_proj", "o_proj",
                       "gate_proj", "up_proj", "down_proj"],
     lora_alpha = 16,
     lora_dropout = 0, 
     bias = "none",
-    use_gradient_checkpointing = "unsloth", # Critical for VRAM survival on the RTX 3060
+    use_gradient_checkpointing = "unsloth", # Required to stay within 12 GB VRAM on the RTX 3060
     random_state = 3407,
     use_rslora = False,
     loftq_config = None,
 )
 
-# 3. Load the Validated Markdown Dataset
-print(f"📊 Loading 873 mathematically verified training prompts from {DATASET_PATH}...")
+# 3. Load training dataset
+print(f"Loading training dataset from {DATASET_PATH}...")
 dataset = load_dataset("json", data_files={"train": DATASET_PATH}, split="train")
 
-# 4. Configure the Training Loop
-# Notice we no longer need the manual tokenization bypass; the dataset strings 
-# are already perfectly formatted with Llama-3's native tokens!
+# 4. Configure trainer
+# Dataset strings are pre-formatted with Llama-3 chat tokens
 trainer = SFTTrainer(
     model = model,
     tokenizer = tokenizer,
@@ -54,12 +53,12 @@ trainer = SFTTrainer(
     dataset_text_field = "text",
     max_seq_length = MAX_SEQ_LENGTH,
     dataset_num_proc = 2,
-    packing = False, # Can make training faster but often breaks sequence limits on long documents
+    packing = False, # Disabled to avoid breaking sequence limits on long tables
     args = TrainingArguments(
-        per_device_train_batch_size = 1, # Strict limit to prevent OOM
-        gradient_accumulation_steps = 8, # Simulates a batch size of 8 (8 x 1)
+        per_device_train_batch_size = 1, # Micro-batch size 1 to avoid OOM
+        gradient_accumulation_steps = 8, # Effective batch size of 8
         warmup_steps = 10,
-        num_train_epochs = 1, # 1 epoch is usually sufficient for fine-tuning on highly structured data
+        num_train_epochs = 1, # Single epoch over structured training data
         learning_rate = 2e-4,
         fp16 = not torch.cuda.is_bf16_supported(),
         bf16 = torch.cuda.is_bf16_supported(),
@@ -72,13 +71,13 @@ trainer = SFTTrainer(
     ),
 )
 
-# 5. Execute Gradient Descent
-print("🔥 Commencing Forward Pass & Loss Calculation...")
+# 5. Run training
+print("Starting QLoRA fine-tuning...")
 trainer_stats = trainer.train()
 
-# 6. Export the Adapter Model
-print(f"✅ Training complete. Exporting extracted accounting logic to {OUTPUT_DIR}...")
+# 6. Save adapter weights
+print(f"Training complete. Saving adapter to {OUTPUT_DIR}...")
 model.save_pretrained(OUTPUT_DIR)
 tokenizer.save_pretrained(OUTPUT_DIR)
 
-print("🏁 Stage 3 Complete. Base model remains unchanged. Custom Financial Adapter secured.")
+print("Adapter saved.")   

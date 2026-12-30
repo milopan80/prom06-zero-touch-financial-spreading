@@ -136,7 +136,7 @@ def main():
     nvml = NVMLMonitor()
     records = {}
 
-    # ================= PHASE 1A: PRE-OCR TABLE-PRESENCE GATING =================
+    # Phase 1A: Pre-OCR table-presence gating
     log.info("=== PHASE 1A: Pre-OCR DocLayNet + PyMuPDF Table-Presence Gating ===")
     t_load_a = time.perf_counter()
     gating_converter = build_gating_converter()
@@ -214,7 +214,7 @@ def main():
         torch.cuda.empty_cache()
     log.info("Phase 1A complete. VRAM flushed -> %.2f GB", nvml.current_vram_gb())
 
-    # ================= PHASE 1B: 2.0x UPSCALED DOCLING + EASYOCR =================
+    # Phase 1B: 2.0x upscaled Docling and EasyOCR
     log.info("=== PHASE 1B: High-Fidelity 2.0x Docling + TableFormer + EasyOCR ===")
     t_load_b = time.perf_counter()
     ocr_converter = build_ocr_converter()

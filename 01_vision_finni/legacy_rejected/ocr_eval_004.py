@@ -11,17 +11,17 @@ import time
 import gc
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-# Strict NVMe Paths
+# Local NVMe paths
 BASE_DIR = "/mnt/nvme/ch_archive/Research_Project/experimental_set"
-SCANNED_DIR = os.path.join(BASE_DIR, "holdout_pdfs")       # The newly downloaded 500 evaluation PDFs
-EVAL_DIR = os.path.join(BASE_DIR, "holdout_ocr_chunks")    # The destination for the isolated evaluation text
+SCANNED_DIR = os.path.join(BASE_DIR, "holdout_pdfs")       # Holdout evaluation PDFs
+EVAL_DIR = os.path.join(BASE_DIR, "holdout_ocr_chunks")    # Output directory for extracted text
 os.makedirs(EVAL_DIR, exist_ok=True)
 
 # Test Parameters
 MAX_WORKERS = 35
 CHUNK_SIZE = 5
 
-# Expanded Phase 0 iXBRL Semantic Targeting Matrix
+# Financial statement keywords for page filtering
 TARGET_KEYWORDS = [
     'balance sheet', 'statement of financial position', 
     'income statement', 'profit and loss', 'statement of comprehensive income',
@@ -38,7 +38,7 @@ TARGET_KEYWORDS = [
 ]
 
 def process_single_pdf(filename):
-    """Worker process with dynamic RAM flushing and unbounded page traversal."""
+    """Process a single PDF in page chunks to keep RAM usage bounded."""
     pdf_path = os.path.join(SCANNED_DIR, filename)
     txt_path = os.path.join(EVAL_DIR, filename.replace('.pdf', '.txt'))
     
@@ -49,18 +49,18 @@ def process_single_pdf(filename):
         gold_pages = 0
         current_page = 0
         
-        # Process the entire document in dynamic chunks to prevent RAM saturation
+        # Process pages in chunks to avoid memory spikes
         while current_page < total_pages:
             chunk_end = min(current_page + CHUNK_SIZE, total_pages)
             
             for page_num in range(current_page, chunk_end):
                 page = doc.load_page(page_num)
-                # Render to 200 DPI memory pixmap
+                # Render page at 200 DPI
                 pix = page.get_pixmap(matrix=fitz.Matrix(200/72, 200/72))
                 img = Image.open(io.BytesIO(pix.tobytes("png")))
                 
                 try:
-                    # Enforce a 60-second timeout to prevent deadlocks on corrupted image streams
+                    # 60-second timeout to avoid hanging on corrupt scans
                     ocr_data = pytesseract.image_to_data(img, config='--oem 3 --psm 11', output_type=Output.DICT, timeout=60)
                 except RuntimeError as e:
                     if 'timeout' in str(e).lower():
@@ -70,13 +70,13 @@ def process_single_pdf(filename):
                 
                 page_text = " ".join([text for text, conf in zip(ocr_data['text'], ocr_data['conf']) if text.strip() and int(conf) > 30])
                 
-                # Explicitly close and destroy the memory objects
+                # Free image buffers immediately
                 img.close()
                 del img
                 del pix
                 del page
                 
-                # Evaluate against the expanded keyword matrix
+                # Keep page if it matches any financial statement keyword
                 if any(kw in page_text.lower() for kw in TARGET_KEYWORDS):
                     full_text += f"--- PAGE {page_num + 1} ---\n{page_text}\n\n"
                     gold_pages += 1
