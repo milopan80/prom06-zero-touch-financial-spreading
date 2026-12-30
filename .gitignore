@@ -37,3 +37,5 @@ train_*.jsonl
 logs/*.log
 logs/*.out
 nohup.out
+repo_audit.md
+unsloth_compiled_cache/
